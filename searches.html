@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Quick Prompts</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+      color: #1f2937;
+    }
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+    h1 { font-size: 1.4rem; margin: 0; }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    label { font-weight: 600; font-size: 0.9rem; }
+    select {
+      padding: 6px 10px;
+      font-size: 0.95rem;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      cursor: pointer;
+    }
+    .behavior-note {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin-top: -0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 { font-size: 1.1rem; margin-top: 2rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+    ul { list-style: none; padding: 0; }
+    li { margin: 10px 0; }
+    a.llm-link {
+      display: inline-block;
+      padding: 8px 14px;
+      background: #f3f4f6;
+      color: #111827;
+      text-decoration: none;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+    a.llm-link:hover {
+      background: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-bar">
+    <h1>Predefined LLM Queries</h1>
+    <div class="controls">
+      <label for="provider-select">Launch in:</label>
+      <select id="provider-select">
+        <option value="perplexity">Perplexity (Web Search)</option>
+        <option value="chatgpt-search">ChatGPT (Web Search, Temp Chat)</option>
+        <option value="chatgpt">ChatGPT (Standard)</option>
+        <option value="grok">Grok (Web + X Search)</option>
+        <option value="claude">Claude (Pre-fills Input)</option>
+      </select>
+    </div>
+  </div>
+  <p class="behavior-note" id="behavior-note"></p>
+
+  <h2>Industry News</h2>
+  <ul>
+    <li>
+      <a class="llm-link" data-prompt="Give me news stories on the transportation industry for the last 7 days.">
+        Transportation Industry News (Last 7 Days)
+      </a>
+    </li>
+    <li>
+      <a class="llm-link" data-prompt="What were the major freight, shipping, and maritime logistics disruptions globally over the past week?">
+        Global Freight &amp; Maritime Disruptions
+      </a>
+    </li>
+  </ul>
+
+  <h2>Analysis &amp; Strategy</h2>
+  <ul>
+    <li>
+      <a class="llm-link" data-prompt="Summarize the top 5 supply chain risks facing global logistics companies this quarter.">
+        Quarterly Supply Chain Risk Summary
+      </a>
+    </li>
+  </ul>
+
+  <h2>Archeology</h2>
+  <ul>
+    <li>
+      <a class="llm-link" data-prompt="Tell me about archeological discovery announcements made in the last 28 days.">
+        Archeological - last 28 days
+      </a>
+    </li>
+  </ul>
+
+  <script>
+    const PROVIDERS = {
+      "perplexity": {
+        buildUrl: (q) => `https://www.perplexity.ai/search/?q=${q}`,
+        note: "Auto-runs immediately with live web search and inline citations."
+      },
+      "chatgpt-search": {
+        buildUrl: (q) => `https://chatgpt.com/?q=${q}&hints=search&temporary-chat=true`,
+        note: "Auto-runs with web search enabled in a temporary chat (won't clutter sidebar history)."
+      },
+      "chatgpt": {
+        buildUrl: (q) => `https://chatgpt.com/?q=${q}`,
+        note: "Auto-runs in a standard saved ChatGPT conversation."
+      },
+      "grok": {
+        buildUrl: (q) => `https://grok.com/?q=${q}`,
+        note: "Auto-runs with real-time web and X post data."
+      },
+      "claude": {
+        buildUrl: (q) => `https://claude.ai/new?q=${q}`,
+        note: "Pre-fills the prompt box on Claude.ai — press Enter to submit."
+      }
+    };
+
+    const selectEl = document.getElementById("provider-select");
+    const noteEl = document.getElementById("behavior-note");
+    const links = document.querySelectorAll("a.llm-link");
+
+    function updateLinks() {
+      const selectedKey = selectEl.value;
+      const provider = PROVIDERS[selectedKey];
+      if (!provider) return;
+
+      // Save choice so your preferred LLM stays selected on reload
+      localStorage.setItem("preferred_llm_provider", selectedKey);
+      noteEl.textContent = provider.note;
+
+      links.forEach((link) => {
+        const prompt = link.dataset.prompt;
+        if (prompt) {
+          link.href = provider.buildUrl(encodeURIComponent(prompt));
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+      });
+    }
+
+    // Restore saved provider if available
+    const savedProvider = localStorage.getItem("preferred_llm_provider");
+    if (savedProvider && PROVIDERS[savedProvider]) {
+      selectEl.value = savedProvider;
+    }
+
+    selectEl.addEventListener("change", updateLinks);
+    updateLinks();
+  </script>
+
+</body>
+</html>
